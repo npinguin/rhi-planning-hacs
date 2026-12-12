@@ -17,6 +17,7 @@ OPTION = "enable_ux"
 UX_OPTION = OPTION
 _LOGGER = logging.getLogger(__name__)
 RESOURCE = "/rhi_planning/frontend/planning-card.js"
+HERO_KEYS = ("overview", "upcoming", "other", "authoring")
 
 
 class PlanningCardView(HomeAssistantView):
@@ -24,6 +25,7 @@ class PlanningCardView(HomeAssistantView):
     name = "rhi_planning:frontend:card"
     # Static JavaScript only. Plan data requires authenticated HA service access.
     requires_auth = False
+    content_type = "text/javascript"
 
     def __init__(self, hass, payload, version):
         self.hass = hass
@@ -38,11 +40,22 @@ class PlanningCardView(HomeAssistantView):
     async def get(self, request):
         if not self._enabled():
             return web.Response(status=404, headers=self.headers)
-        return web.Response(body=self.payload, content_type="text/javascript", headers=self.headers)
+        return web.Response(body=self.payload, content_type=self.content_type, headers=self.headers)
 
     async def head(self, request):
         return web.Response(status=200 if self._enabled() else 404,
-                            content_type="text/javascript", headers=self.headers)
+                            content_type=self.content_type, headers=self.headers)
+
+
+
+class PlanningHeroView(PlanningCardView):
+    """Local page-specific artwork, gated by the identical optional UX lifecycle."""
+    content_type = "image/webp"
+
+    def __init__(self, hass, payload, version, hero_key):
+        super().__init__(hass, payload, version)
+        self.url = f"/rhi_planning/frontend/planning-{hero_key}.webp"
+        self.name = f"rhi_planning:frontend:hero:{hero_key}"
 
 
 async def async_register_frontend(hass):
@@ -53,11 +66,15 @@ async def async_register_frontend(hass):
     def load():
         root = Path(__file__).parent
         return ((root / "frontend" / "planning-card.js").read_bytes(),
+                {key: (root / "frontend" / f"planning-{key}.webp").read_bytes() for key in HERO_KEYS},
                 json.loads((root / "manifest.json").read_text())["version"])
 
-    payload, version = await hass.async_add_executor_job(load)
-    hass.data[f"{DOMAIN}_ux_transport"] = {"version": version, "verified": bool(payload), "file_count": 1}
+    payload, assets, version = await hass.async_add_executor_job(load)
+    hass.data[f"{DOMAIN}_ux_transport"] = {"version": version, "verified": bool(payload) and all(assets.values()),
+                                          "file_count": 1 + len(assets)}
     hass.http.register_view(PlanningCardView(hass, payload, version))
+    for key in HERO_KEYS:
+        hass.http.register_view(PlanningHeroView(hass, assets[key], version, key))
 
 
 def ux_diagnostics(hass, entry):
