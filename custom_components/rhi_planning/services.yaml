@@ -21,6 +21,9 @@ set_schedule_enabled:
       required: true
       selector:
         boolean: {}
+    expected_control_revision:
+      selector:
+        text: {}
     owner:
       selector:
         text: {}
@@ -36,6 +39,11 @@ get_authoring:
     owner:
       selector:
         text: {}
+    include_candidates:
+      default: true
+      selector:
+        boolean: {}
+
 set_target_approval:
   fields:
     expected_revision:
