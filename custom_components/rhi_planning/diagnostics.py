@@ -10,6 +10,8 @@ async def async_get_config_entry_diagnostics(hass, entry):
     from .frontend import ux_diagnostics
     return {"ux": ux_diagnostics(hass, entry), "identity":{"domain":"rhi_planning","version":version},
             "health":status, "configuration":{"mode":"pilot"},
+            "performance":{"setup_seconds":dict(entry.runtime_data.timings),
+                           "basis":"elapsed wall time; nested phases overlap"},
             "build_handoff":{"foundation_required":False},
             "execution":{"physical_writes":False},
             "publication":{"contract":"candidate_v1","cutover_ready":False}}

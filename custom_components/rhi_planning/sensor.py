@@ -1,5 +1,6 @@
 """HA-native pilot readiness entity."""
 from datetime import datetime
+from time import perf_counter
 from zoneinfo import ZoneInfo
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import callback
@@ -10,7 +11,7 @@ from .targets import native_action_names
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([PilotStatus(entry)], update_before_add=True)
+    async_add_entities([PilotStatus(entry)])
 
 
 class PilotStatus(SensorEntity):
@@ -33,6 +34,8 @@ class PilotStatus(SensorEntity):
         self.async_on_remove(self._cancel_invalidation)
         self.async_on_remove(self.entry.add_update_listener(self._entry_changed))
         self.async_on_remove(self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._registry_changed))
+        # Read current evidence only after the existing subscriptions are live.
+        await self.async_update()
 
     @callback
     def _source_changed(self, event):
@@ -124,7 +127,11 @@ class PilotStatus(SensorEntity):
         self.async_schedule_update_ha_state(force_refresh=True)
 
     async def async_update(self):
+        started = perf_counter()
         data = self.runtime.status()
+        elapsed = perf_counter() - started
+        self.runtime.timings.setdefault("first_status_projection_s", elapsed)
+        self.runtime.timings["last_status_projection_s"] = elapsed
         self._attr_native_value = data["state"]
         self._attr_extra_state_attributes = {k:v for k,v in data.items() if k != "state"}
         self._attr_extra_state_attributes.update(
