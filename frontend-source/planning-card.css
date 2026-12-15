@@ -1,0 +1,466 @@
+.plan-list{
+  display:grid;
+  gap:8px
+}
+.planning-kpis{
+  display:grid;
+  grid-template-columns:1.5fr repeat(3,minmax(0,1fr));
+  gap:0;
+  border:1px solid var(--rhi-color-line);
+  border-radius:12px;
+  background:var(--rhi-color-surface-soft);
+  padding:14px 8px;
+  align-items:stretch
+}
+.planning-kpis .rhiUxAssetFact{
+  border:0;
+  border-radius:0;
+  background:transparent;
+  padding:4px 12px
+}
+.planning-kpis .rhiUxAssetFact+.rhiUxAssetFact{
+  border-left:1px solid var(--rhi-color-line)
+}
+.planning-kpis b{
+  font-size:22px
+}
+.planning-kpis .planning-coming b{
+  font-size:15px;
+  overflow-wrap:anywhere
+}
+.planning-kpis .planning-attention b{
+  color:#986100
+}
+.planning-section-title{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:4px 0
+}
+.planning-section-title ha-icon{
+  color:var(--rhi-color-muted)
+}
+.planning-section-title h3{
+  margin:0;
+  font-size:16px
+}
+.planning-section-title small{
+  color:var(--rhi-color-muted)
+}
+.planning-card .rhiUxCompactIdentity{
+  display:flex;
+  align-items:center;
+  gap:10px
+}
+.planning-card .rhiUxCompactDomainTabs{
+  background:transparent
+}
+.planning-card .rhiUxDomainDisclosure>summary{
+  min-height:56px
+}
+.planning-card .rhiUxDomainDisclosure>summary>.rhiUxDomainDisclosureChevron{
+  order:-1;
+  flex-basis:18px;
+  --mdc-icon-size:18px
+}
+.planning-card .rhiUxDomainDisclosure>div{
+  padding:8px 12px
+}
+.planning-card .rhiUxContextControl{
+  border-radius:999px
+}
+.planning-card .rhiUxContextControls{
+  flex-wrap:wrap
+}
+.planning-card [data-plan-section]>h4{
+  font-size:11px;
+  color:var(--rhi-color-muted);
+  margin:6px 0 2px
+}
+.planning-card [data-plan-detail]{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  gap:8px;
+  padding:9px 0;
+  border-top:1px solid var(--rhi-color-line-soft)
+}
+.planning-card [data-plan-detail]>.rhiUxAssetDisclosure{
+  border:0;
+  padding:0;
+  min-width:0
+}
+.planning-card [data-plan-detail]>.rhiUxQuickActionBar{
+  padding:0;
+  border:0;
+  min-height:0;
+  background:transparent;
+  box-shadow:none
+}
+.planning-card [data-plan-detail]>.rhiUxQuickActionBar>small{
+  display:none
+}
+.planning-card [data-plan-detail] .rhiUxQuickAction{
+  background:var(--rhi-color-surface);
+  border:1px solid var(--rhi-color-line);
+  color:var(--rhi-color-text);
+  min-height:32px
+}
+.planning-card [data-plan-detail]>.rhiUxAssetDisclosure>summary{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:8px;
+  align-items:center;
+  list-style:none
+}
+.planning-card [data-plan-detail]>.rhiUxAssetDisclosure>summary::-webkit-details-marker{
+  display:none
+}
+.planning-plan-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0
+}
+.planning-plan-title ha-icon{
+  flex:0 0 20px;
+  --mdc-icon-size:20px;
+  color:var(--rhi-color-muted)
+}
+.planning-plan-title span{
+  min-width:0;
+  overflow-wrap:anywhere
+}
+.planning-plan-title small{
+  display:block;
+  color:var(--rhi-color-muted);
+  font-weight:normal
+}
+.planning-plan-meta{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  font-size:12px
+}
+.planning-plan-state{
+  padding:3px 8px;
+  border-radius:999px;
+  background:var(--rhi-color-surface-soft);
+  border:1px solid var(--rhi-color-line);
+  font-size:11px
+}
+.planning-plan-state[data-status=scheduled],.planning-plan-state[data-status=running]{
+  background:#e1f5e9;
+  color:#17663c;
+  border-color:transparent
+}
+.planning-plan-state[data-status=blocked],.planning-plan-state[data-status=unknown]{
+  color:#986100
+}
+.planning-card [data-plan-targets]{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));
+  gap:8px;
+  padding-top:8px
+}
+.planning-card [data-plan-targets] label{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  overflow-wrap:anywhere
+}
+.planning-card [data-plan-targets] input[type=checkbox]{
+  accent-color:var(--rhi-color-primary);
+  width:18px;
+  height:18px;
+  flex-shrink:0
+}
+.planning-card [data-plan-schedules]>h4,.planning-card [data-plan-targets]>h4{
+  font-size:12px;
+  margin:5px 0;
+  grid-column:1/-1
+}
+.planning-card [data-native-admin] scheduler-card{
+  display:block;
+  min-width:0;
+  --ha-card-box-shadow:none
+}
+.planning-card [data-native-admin] p{
+  font-size:12px;
+  color:var(--rhi-color-muted);
+  margin:0 0 8px
+}
+.planning-card .rhiUxTechnicalFooter{
+  font-size:11px;
+  padding:8px
+}
+.planning-card [data-plan-targets] form label{
+  display:block
+}
+.planning-card [data-plan-targets] form input{
+  max-width:100%
+}
+@media(max-width:520px){
+  .planning-kpis{
+    grid-template-columns:1fr 1fr;
+    padding:6px
+  }
+  .planning-kpis .rhiUxAssetFact:nth-child(3){
+    border-left:0
+  }
+  .planning-kpis .rhiUxAssetFact{
+    padding:7px 9px
+  }
+  .planning-kpis b{
+    font-size:19px
+  }
+  .planning-card [data-plan-detail]>.rhiUxAssetDisclosure>summary{
+    grid-template-columns:1fr
+  }
+  .planning-plan-meta{
+    justify-content:flex-start
+  }
+  .planning-card [data-plan-detail]{
+    gap:4px
+  }
+  .planning-card .rhiUxContextBar{
+    overflow:visible
+  }
+  .planning-card .rhiUxContextControls{
+    flex:1;
+    flex-wrap:wrap
+  }
+  .planning-card .rhiUxCompactDomainShell{
+    flex-wrap:nowrap
+  }
+  .planning-card .rhiUxCompactIdentity{
+    font-size:16px;
+    gap:5px
+  }
+  .planning-card .rhiUxCompactDomainTabs{
+    flex-wrap:nowrap;
+    gap:0
+  }
+}
+.planning-card .rhiUxCompactDomainShell{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  border-radius:12px 12px 0 0;
+  min-height:48px
+}
+.planning-card .rhiUxCompactDomainTabs{
+  justify-content:center
+}
+.planning-card .rhiUxCompactDomainShell:after{
+  content:"";
+  min-width:0
+}
+.planning-card .rhiUxDomainDisclosureValue{
+  max-width:42%
+}
+.planning-asset-heading{
+  margin:4px 0;
+  font-size:12px
+}
+.planning-card .rhiUxPageContent>.rhiUxState[data-state=attention]{
+  padding:8px 12px
+}
+.planning-card .rhiUxContextBar{
+  padding:0;
+  border:0;
+  box-shadow:none;
+  background:transparent
+}
+.planning-card [data-native-admin] scheduler-card{
+  --primary-color:var(--rhi-color-primary);
+  --accent-color:var(--rhi-color-primary)
+}
+@media(max-width:520px){
+  .planning-card .rhiUxCompactDomainShell{
+    grid-template-columns:minmax(0,1fr) auto
+  }
+  .planning-card .rhiUxCompactDomainShell:after{
+    display:none
+  }
+  .planning-card .rhiUxDomainDisclosureValue{
+    max-width:39%
+  }
+}
+.planning-card [data-plan-schedules]{
+  display:grid;
+  gap:0
+}
+.planning-card [data-plan-targets]{
+  border-top:1px solid var(--rhi-color-line-soft);
+  margin-top:8px
+}
+.planning-card [data-plan-targets]>[data-asset-set]{
+  min-width:0
+}
+.planning-card [data-plan-schedules]>[data-asset-set]{
+  min-width:0
+}
+.planning-card [data-plan-targets] label{
+  margin:0;
+  align-items:flex-start
+}
+.planning-card .rhiUxDomainDisclosureValue[data-severity=""]{
+  background:var(--rhi-color-surface-soft);
+  border-radius:999px;
+  padding:5px 10px;
+  font-weight:600
+}
+.planning-card .rhiUxDomainDisclosureValue[data-severity="warning"]{
+  line-height:1.25
+}
+.planning-card [data-plan-detail] .rhiUxQuickAction{
+  min-height:36px;
+  padding:0 10px
+}
+.planning-card [data-plan-detail] .rhiUxQuickActionBar{
+  margin:0
+}
+.planning-card [data-plan-detail]>.rhiUxAssetDisclosure>summary{
+  min-height:36px
+}
+.planning-card .rhiUxDomainDisclosureIdentity small{
+  overflow-wrap:anywhere
+}
+.planning-card .planning-plan-meta small{
+  color:var(--rhi-color-muted)
+}
+.planning-card [data-native-admin] p{
+  max-width:85ch
+}
+@media(max-width:520px){
+  .planning-card .rhiUxDomainDisclosureValue[data-severity=""]{
+    padding:4px 7px
+  }
+  .planning-card [data-plan-detail] .rhiUxQuickAction{
+    padding:0 7px
+  }
+}
+.planning-card{
+  min-width:0;
+  overflow-wrap:anywhere
+}
+.planning-card .planning-kpis{
+  grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));
+  min-width:0
+}
+.planning-card .planning-kpis .rhiUxAssetFact{
+  min-width:0
+}
+@media(max-width:700px){
+  .planning-card .planning-kpis{
+    grid-template-columns:repeat(3,minmax(0,1fr))
+  }
+  .planning-card .planning-kpis .rhiUxAssetFact:nth-child(4){
+    border-left:0
+  }
+}
+@media(max-width:520px){
+  .planning-card .planning-kpis{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    padding:6px
+  }
+  .planning-card .planning-kpis .rhiUxAssetFact:nth-child(4){
+    border-left:1px solid var(--rhi-color-line)
+  }
+  .planning-card .planning-kpis .rhiUxAssetFact:nth-child(2),.planning-card .planning-kpis .rhiUxAssetFact:nth-child(4){
+    border-left:0
+  }
+  .planning-card .planning-kpis .planning-coming{
+    grid-column:1/-1;
+    border-bottom:1px solid var(--rhi-color-line)
+  }
+  .planning-card .planning-kpis b{
+    font-size:18px
+  }
+}
+.planning-card [data-target-catalog]{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:8px 0
+}
+.planning-card [data-target-catalog] button{
+  min-height:40px;
+  padding:7px 13px;
+  border:1px solid var(--rhi-color-line);
+  border-radius:8px;
+  background:var(--rhi-color-surface);
+  color:var(--rhi-color-text);
+  cursor:pointer
+}
+.planning-card [data-target-catalog] small{
+  color:var(--rhi-color-muted)
+}
+.planning-card [data-target-search-label]{
+  display:block;
+  margin:8px 0
+}
+.planning-card [data-target-search]{
+  box-sizing:border-box;
+  display:block;
+  width:min(100%,480px);
+  min-height:40px;
+  padding:8px 10px;
+  border:1px solid var(--rhi-color-line);
+  border-radius:8px;
+  background:var(--rhi-color-surface);
+  color:var(--rhi-color-text)
+}
+.planning-card [data-target-row][hidden]{
+  display:none!important
+}
+/* A Planning card can be 390px wide inside a desktop domain grid; use its actual
+   width rather than the viewport to preserve the plan title and immediate actions. */
+.planning-card{
+  container-type:inline-size
+}
+@container (max-width:540px){
+  .planning-card [data-plan-detail]{
+    grid-template-columns:minmax(0,1fr);
+    gap:6px
+  }
+  .planning-card [data-plan-detail]>.rhiUxQuickActionBar{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:flex-start;
+    width:100%;
+    max-width:100%;
+    min-width:0
+  }
+  .planning-card [data-plan-detail]>.rhiUxAssetDisclosure{
+    width:100%;
+    min-width:0
+  }
+  .planning-card [data-plan-detail]>.rhiUxAssetDisclosure>summary{
+    grid-template-columns:minmax(0,1fr);
+    gap:4px
+  }
+  .planning-card .planning-plan-title{
+    min-width:0;
+    overflow-wrap:normal
+  }
+  .planning-card .planning-plan-meta{
+    justify-content:flex-start
+  }
+}
+.planning-card .planning-target-note{
+  font-size:12px;
+  color:var(--rhi-color-muted);
+  margin:5px 0 9px;
+  line-height:1.4
+}
+.planning-card .planning-kpis .rhiUxAssetFact>span{
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  overflow-wrap:break-word;
+  line-height:1.25
+}

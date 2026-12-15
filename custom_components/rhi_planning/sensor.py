@@ -18,6 +18,8 @@ class PilotStatus(SensorEntity):
     _attr_has_entity_name = True
     _attr_name = "RHI Planning pilot status"
     _attr_icon = "mdi:calendar-clock"
+    # Live UI invalidation metadata is not historical operating evidence.
+    _unrecorded_attributes = frozenset({"source_revision", "calendar_date"})
 
     def __init__(self, entry):
         self._attr_unique_id = entry.entry_id + "_pilot_status"
@@ -25,6 +27,7 @@ class PilotStatus(SensorEntity):
         self.runtime = entry.runtime_data
         self._source_revision = 0
         self._pending_invalidation = None
+        self._pending_readiness = False
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
@@ -55,8 +58,10 @@ class PilotStatus(SensorEntity):
                     native_loaded=loaded,disabled=item.disabled_by,hidden=item.hidden_by,
                     state=state.state if state is not None else None,
                     restored=state.attributes.get("restored") if state is not None else False)
-            if read_status(states[0])!=read_status(states[1]):
-                self._invalidate()
+            if read_status(states[0]) != read_status(states[1]):
+                # Native target applicability is a scoped UI fact, not part
+                # of the unscoped readiness inventory.
+                self._invalidate(readiness=False)
         if item.platform == "scheduler" and item.domain == "switch":
             def record(state):
                 if state is None or state.attributes.get("restored"):
@@ -68,23 +73,33 @@ class PilotStatus(SensorEntity):
                 self._invalidate()
             return
         if item.domain == "sensor":
-            def recognized(state):
-                return state is not None and (
-                    activity_publication(state.attributes, item.platform, item.unique_id)
-                    or "rhi_planning_targets" in state.attributes
-                    and (item.platform.startswith("rhi_") or
-                         item.platform == "template" and item.unique_id.endswith("_planning_targets")))
-            if (item.id in self.runtime.observed_publications
-                    or any(recognized(state) for state in states)):
-                def publication(state):
-                    if state is None:
-                        return None
-                    attrs = state.attributes
-                    return (state.state, attrs.get("restored"), attrs.get("schema"),
-                            attrs.get("activities"), attrs.get("rhi_planning_targets"),
-                            "rhi_planning_targets" in attrs)
-                if publication(states[0]) != publication(states[1]):
-                    self._invalidate()
+            # Activities and approved target offers have different owners in
+            # this projection. An offer changes the editor, not plan counts.
+            def activity_evidence(state):
+                if state is None:
+                    return None
+                attrs = state.attributes
+                return (state.state, attrs.get("restored"), attrs.get("schema"), attrs.get("activities"))
+
+            def target_evidence(state):
+                if state is None:
+                    return None
+                attrs = state.attributes
+                return (state.state, attrs.get("restored"), attrs.get("rhi_planning_targets"),
+                        "rhi_planning_targets" in attrs)
+
+            known_activity = item.id in self.runtime.observed_publications or any(
+                state is not None and activity_publication(state.attributes, item.platform, item.unique_id)
+                for state in states
+            )
+            if known_activity and activity_evidence(states[0]) != activity_evidence(states[1]):
+                self._invalidate()
+            known_target_offer = (
+                item.platform.startswith("rhi_")
+                or item.platform == "template" and item.unique_id.endswith("_planning_targets")
+            ) and any(state is not None and "rhi_planning_targets" in state.attributes for state in states)
+            if known_target_offer and target_evidence(states[0]) != target_evidence(states[1]):
+                self._invalidate(readiness=False)
             return
         if item.domain in ("light", "cover", "switch", "input_boolean", "script", "button"):
             def capability(state):
@@ -96,21 +111,27 @@ class PilotStatus(SensorEntity):
                     actions=("turn_on",) if state.state in ("on","off") else ()
                 return (actions,state.name)
             # Physical on/off alone does not change the authoring catalog.
-            if capability(states[0])!=capability(states[1]):
-                self._invalidate()
+            if capability(states[0]) != capability(states[1]):
+                self._invalidate(readiness=False)
 
     async def _entry_changed(self, hass, entry):
         self._invalidate()
 
     @callback
     def _registry_changed(self, event):
-        # Registration, removal and rename can change native source evidence
-        # even when counts stay identical. No source registry is copied.
-        if event.data.get("entity_id") != self.entity_id:
-            self._invalidate()
+        # Registration, removal, identity, names and permissions can change
+        # source evidence. Only icon-only edits are demonstrably irrelevant.
+        if event.data.get("entity_id") == self.entity_id:
+            return
+        changes = event.data.get("changes")
+        if (event.data.get("action") == "update" and not event.data.get("old_entity_id")
+                and changes and set(changes) <= {"icon", "original_icon"}):
+            return
+        self._invalidate()
 
     @callback
-    def _invalidate(self):
+    def _invalidate(self, *, readiness=True):
+        self._pending_readiness |= readiness
         if self._pending_invalidation is None:
             self._pending_invalidation = self.hass.loop.call_soon(self._flush_invalidation)
 
@@ -119,12 +140,23 @@ class PilotStatus(SensorEntity):
         if self._pending_invalidation is not None:
             self._pending_invalidation.cancel()
             self._pending_invalidation = None
+        self._pending_readiness = False
 
     @callback
     def _flush_invalidation(self):
         self._pending_invalidation = None
+        needs_readiness = self._pending_readiness
+        self._pending_readiness = False
         self._source_revision += 1
-        self.async_schedule_update_ha_state(force_refresh=True)
+        attributes = self._attr_extra_state_attributes
+        today = datetime.now(ZoneInfo(self.hass.config.time_zone)).date().isoformat()
+        if needs_readiness or not attributes or attributes.get("calendar_date") != today:
+            self.async_schedule_update_ha_state(force_refresh=True)
+        else:
+            # Keep authoritative readiness intact. Only the existing live
+            # revision changes; native polling still processes time boundaries.
+            self._attr_extra_state_attributes = dict(attributes, source_revision=self._source_revision)
+            self.async_write_ha_state()
 
     async def async_update(self):
         started = perf_counter()

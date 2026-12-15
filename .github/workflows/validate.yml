@@ -41,7 +41,7 @@ jobs:
           assert (Path('frontend-source')/'CORRESPONDING_SOURCE_NOTICE.md').is_file()
           assert (Path('frontend-source')/'CORE_LOCK.json').is_file()
           heroes={"overview","upcoming","other","authoring"}
-          expected_frontend={"CORE_LOCK.json","CORRESPONDING_SOURCE_NOTICE.md","build.mjs","planning-card.js","vendor/rhi-ux-core.js","vendor/rhi-ux-core.css","assets/heroes/manifest.json"}
+          expected_frontend={"CORE_LOCK.json","CORRESPONDING_SOURCE_NOTICE.md","build.mjs","planning-card.js","planning-card.css","vendor/rhi-ux-core.js","vendor/rhi-ux-core.css","assets/heroes/manifest.json"}
           expected_frontend.update(f"assets/heroes/planning-{page}.webp" for page in heroes)
           frontend=Path("frontend-source")
           assert {f.relative_to(frontend).as_posix() for f in frontend.rglob('*') if f.is_file()}==expected_frontend
